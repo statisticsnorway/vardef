@@ -2,10 +2,12 @@ package no.ssb.metadata.vardef.security
 
 import com.nimbusds.jwt.JWT
 import com.nimbusds.jwt.JWTClaimsSet
+import com.nimbusds.jwt.SignedJWT
 import io.micronaut.context.annotation.Property
 import io.micronaut.http.HttpRequest
 import io.micronaut.security.authentication.Authentication
 import io.micronaut.security.token.jwt.validator.JsonWebTokenParser
+import io.micronaut.security.token.jwt.validator.ReactiveJsonWebTokenSignatureValidator
 import io.micronaut.security.token.jwt.validator.ReactiveJsonWebTokenValidator
 import jakarta.inject.Inject
 import no.ssb.metadata.vardef.constants.ACTIVE_GROUP
@@ -34,6 +36,9 @@ class LabIdTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator<JW
 
     @Inject
     private lateinit var jsonWebTokenParser: JsonWebTokenParser<JWT>
+
+    @Inject
+    private lateinit var signatureValidator: ReactiveJsonWebTokenSignatureValidator<SignedJWT>
 
     private fun getDaplaGroups(claimsSet: JWTClaimsSet): List<String> =
         claimsSet
@@ -156,6 +161,13 @@ class LabIdTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator<JW
             .just(jsonWebTokenParser.parse(token))
             .filter { it.isPresent }
             .map { it.get() }
+            .filter { it is SignedJWT }
+            .flatMap { jwt ->
+                Mono
+                    .from(signatureValidator.validateSignature(jwt as SignedJWT))
+                    .filter { it }
+                    .map { jwt as JWT }
+            }.switchIfEmpty(Mono.fromRunnable { logger.warn("Rejected access token auth: token not signed or invalid signature") })
             .onErrorResume {
                 logger.warn("Token parsing failed for request=$request: ${it.message}")
                 Mono.empty()

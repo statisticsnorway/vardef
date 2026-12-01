@@ -5,6 +5,15 @@ micronaut:
         - https://labid.lab.dapla-test-external.ssb.no
       keycloak:
         - https://auth.test.ssb.no/realms/ssb
+  security:
+    token:
+      jwt:
+        signatures:
+          jwks:
+            keycloak-test:
+              url: https://auth.test.ssb.no/realms/ssb/protocol/openid-connect/certs
+            labid-test:
+              url: https://labid.lab.dapla-test-external.ssb.no/jwks
   metrics:
     custom:
       # Used for exporting custom business metrics

@@ -8,6 +8,17 @@ metadata:
     team: dapla-metadata
 spec:
   port: 8080
+
+  # Same paths as proxied by metadata-api-gateway (VardefProxy)
+  ingresses:
+    - https://metadata.intern.test.ssb.no/variable-definitions
+    - https://metadata.intern.test.ssb.no/vardok-migration
+    - https://metadata.intern.test.ssb.no/public/variable-definitions
+    - https://metadata.intern.test.ssb.no/docs/swagger/variable-definitions
+    - https://metadata.intern.test.ssb.no/docs/openapi/variable-definitions
+    - https://metadata.test.ssb.no/public/variable-definitions
+    - https://metadata.test.ssb.no/docs/swagger/variable-definitions
+    - https://metadata.test.ssb.no/docs/openapi/variable-definitions
   accessPolicy:
     inbound:
       rules:
@@ -19,6 +30,9 @@ spec:
         - host: ssb.no
         - host: www.ssb.no
         - host: dapla-api.ssb.no
+        # JWKS endpoints for token signature verification
+        - host: auth.test.ssb.no
+        - host: labid.lab.dapla-test-external.ssb.no
         # Allow egress to mongodb
         - host: metadata-test-shard-00-01.fuld2.mongodb.net
           ports:

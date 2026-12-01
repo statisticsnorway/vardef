@@ -1,0 +1,32 @@
+name: Deploy vardef-dev
+
+on:
+  push:
+    branches:
+      - feat/direct-ingress-without-gateway
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        id: build
+        uses: nais/docker-build-push@0e73849f69ff260ee27597553c0a7848ca4e9795 # v0
+        with:
+          team: dapla-metadata
+
+      - name: Deploy to test
+        uses: nais/deploy/actions/deploy@027a91857992525139798892f2804b0ca21f4af6 # v2
+        env:
+          CLUSTER: test
+          RESOURCE: .nais/test/vardef-dev.yaml
+          VAR: time-to-live=1h
+          DEPLOY_SERVER: deploy.ssb.cloud.nais.io:443
+          WORKLOAD_IMAGE: ${{ steps.build.outputs.image }}

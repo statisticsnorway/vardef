@@ -20,9 +20,6 @@ spec:
     - https://metadata.test.ssb.no/docs/swagger/variable-definitions
     - https://metadata.test.ssb.no/docs/openapi/variable-definitions
   accessPolicy:
-    inbound:
-      rules:
-        - application: metadata-api-gateway
     outbound:
       rules:
         - application: klass

@@ -1,0 +1,71 @@
+# Deploy config for the test cluster
+apiVersion: nais.io/v1alpha1
+kind: Application
+metadata:
+  name: vardef-dev
+  namespace: dapla-metadata
+  labels:
+    team: dapla-metadata
+spec:
+  port: 8080
+  ttl: "{{ time-to-live }}"
+  ingresses:
+    - https://metadata-dev.intern.test.ssb.no/variable-definitions
+  accessPolicy:
+    outbound:
+      rules:
+        - application: klass
+      external:
+        - host: ssb.no
+        - host: www.ssb.no
+        - host: dapla-api.ssb.no
+        # JWKS endpoints for token signature verification
+        - host: auth.test.ssb.no
+        - host: labid.lab.dapla-test-external.ssb.no
+        # Allow egress to mongodb
+        - host: metadata-test-shard-00-01.fuld2.mongodb.net
+          ports:
+            - port: 27016
+            - port: 27017
+        - host: metadata-test-shard-00-02.fuld2.mongodb.net
+          ports:
+            - port: 27016
+            - port: 27017
+        - host: metadata-test-shard-00-00.fuld2.mongodb.net
+          ports:
+            - port: 27016
+            - port: 27017
+
+  envFrom:
+    - configmap: vardef-config
+    - secret: metadata-vardef-test
+    - secret: vardef-dapla-api-sa-token
+
+  env:
+    - name: MICRONAUT_ENVIRONMENTS
+      value: naistest
+
+  replicas:
+    min: 1
+    max: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 400Mi
+    limits:
+      memory: 448Mi
+
+  prometheus:
+    enabled: true
+    path: /prometheus
+    port: "8090"
+
+  liveness:
+    path: /health/liveness
+    port: 8090
+  readiness:
+    path: /health/readiness
+    port: 8090
+  startup:
+    path: /health/liveness
+    port: 8090

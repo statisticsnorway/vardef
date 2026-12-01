@@ -1,9 +1,6 @@
 name: Deploy vardef-dev
 
 on:
-  push:
-    branches:
-      - feat/direct-ingress-without-gateway
   workflow_dispatch:
 
 jobs:

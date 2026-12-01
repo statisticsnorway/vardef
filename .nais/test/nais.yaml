@@ -8,7 +8,13 @@ metadata:
     team: dapla-metadata
 spec:
   port: 8080
+  ingresses:
+    - https://metadata.intern.test.ssb.no/public/variable-definitions
+    - https://metadata.test.ssb.no/public/variable-definitions
   accessPolicy:
+    inbound:
+      rules:
+        - application: metadata-api-gateway
     outbound:
       rules:
         - application: klass

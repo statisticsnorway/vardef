@@ -14,6 +14,15 @@ micronaut:
     services:
       klass:
         url: http://klass/api/klass/v1/
+  security:
+    token:
+      jwt:
+        signatures:
+          jwks:
+            labid-test:
+              url: https://labid.lab.dapla-test-external.ssb.no/jwks
+            keycloak-test:
+              url: https://auth.test.ssb.no/realms/ssb/protocol/openid-connect/certs
 
 logger:
   config: logback-kubernetes.xml

@@ -35,6 +35,9 @@ class LabIdTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator<JW
     @Inject
     private lateinit var jsonWebTokenParser: JsonWebTokenParser<JWT>
 
+    @Inject
+    private lateinit var tokenSignatureVerifier: TokenSignatureVerifier
+
     private fun getDaplaGroups(claimsSet: JWTClaimsSet): List<String> =
         claimsSet
             .getStringListClaim(daplaGroupsClaim)
@@ -156,6 +159,7 @@ class LabIdTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator<JW
             .just(jsonWebTokenParser.parse(token))
             .filter { it.isPresent }
             .map { it.get() }
+            .flatMap(tokenSignatureVerifier::verify)
             .onErrorResume {
                 logger.warn("Token parsing failed for request=$request: ${it.message}")
                 Mono.empty()

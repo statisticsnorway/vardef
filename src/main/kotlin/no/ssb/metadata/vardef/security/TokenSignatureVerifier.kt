@@ -1,0 +1,20 @@
+package no.ssb.metadata.vardef.security
+
+import com.nimbusds.jwt.JWT
+import com.nimbusds.jwt.SignedJWT
+import io.micronaut.security.token.jwt.validator.ReactiveJsonWebTokenSignatureValidator
+import jakarta.inject.Singleton
+import reactor.core.publisher.Mono
+
+@Singleton
+class TokenSignatureVerifier(
+    private val signatureValidator: ReactiveJsonWebTokenSignatureValidator<SignedJWT>,
+) {
+    fun verify(jwt: JWT): Mono<JWT> {
+        if (jwt !is SignedJWT) return Mono.empty()
+        return Mono
+            .from(signatureValidator.validateSignature(jwt))
+            .filter { it }
+            .map { jwt }
+    }
+}

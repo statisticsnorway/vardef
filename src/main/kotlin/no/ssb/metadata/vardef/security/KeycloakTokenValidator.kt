@@ -33,6 +33,9 @@ class KeycloakTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator
     @Inject
     private lateinit var jsonWebTokenParser: JsonWebTokenParser<JWT>
 
+    @Inject
+    private lateinit var tokenSignatureVerifier: TokenSignatureVerifier
+
     @Suppress("UNCHECKED_CAST")
     private fun getDaplaGroups(claimsSet: JWTClaimsSet): List<String> =
         claimsSet
@@ -135,6 +138,7 @@ class KeycloakTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator
             .just(jsonWebTokenParser.parse(token))
             .filter { it.isPresent }
             .map { it.get() }
+            .flatMap(tokenSignatureVerifier::verify)
             .onErrorResume {
                 logger.warn("Token parsing failed for request=$request: ${it.message}")
                 Mono.empty()

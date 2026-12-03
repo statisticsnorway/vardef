@@ -12,6 +12,8 @@ spec:
     # Internal
     - https://metadata.intern.test.ssb.no/variable-definitions
     - https://metadata.intern.test.ssb.no/vardok-migration
+    - https://metadata.intern.test.ssb.no/docs/openapi/variable-definitions
+    - https://metadata.intern.test.ssb.no/docs/swagger/variable-definitions
     # External
     - https://metadata.test.ssb.no/docs/openapi/variable-definitions
     - https://metadata.test.ssb.no/docs/swagger/variable-definitions

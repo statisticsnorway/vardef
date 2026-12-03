@@ -19,16 +19,58 @@ metadata:
 spec:
   type: service
   owner: dapla-metadata-developers
-  lifecycle: experimental
+  lifecycle: production
   system: metadata
   providesApis:
-    - vardef-api
+    - vardef-internal-api
+    - vardef-public-api
   consumesApis:
     - klass-api
     - dapla-api
   dependsOn:
     - resource:metadata-mongodb
     - component:vardok
+    - system:keycloak
+    - system:nais
+    - component:labid
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: vardef-internal-api
+  title: Variable Definitions Internal API
+  description: |
+    API providing internal administration access to Statistics Norway's Variable Definitions
+  tags:
+    - metadata
+    - variable-definitions
+    - internal
+spec:
+  type: openapi
+  system: metadata
+  owner: dapla-metadata-developers
+  lifecycle: experimental
+  definition:
+    $text: https://metadata.ssb.no/docs/openapi/variable-definitions/variable-definitions-internal.yml
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: vardef-public-api
+  title: Variable Definitions Public API
+  description: |
+    API providing read access to Statistics Norway's Public Variable Definitions
+  tags:
+    - metadata
+    - variable-definitions
+    - public
+spec:
+  type: openapi
+  system: metadata
+  owner: dapla-metadata-developers
+  lifecycle: experimental
+  definition:
+    $text: https://metadata.ssb.no/docs/openapi/variable-definitions/variable-definitions-public.yml
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component

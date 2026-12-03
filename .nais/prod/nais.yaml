@@ -8,10 +8,21 @@ metadata:
     team: dapla-metadata
 spec:
   port: 8080
+  ingresses:
+    # Internal
+    - https://metadata.intern.ssb.no/variable-definitions
+    - https://metadata.intern.ssb.no/vardok-migration
+    - https://metadata.intern.ssb.no/docs/openapi/variable-definitions
+    - https://metadata.intern.ssb.no/docs/swagger/variable-definitions
+    # External
+    - https://metadata.ssb.no/docs/openapi/variable-definitions
+    - https://metadata.ssb.no/docs/swagger/variable-definitions
+    - https://metadata.ssb.no/public/variable-definitions
   accessPolicy:
     inbound:
       rules:
         - application: metadata-api-gateway
+        - application: dataportalen
     outbound:
       rules:
         - application: klass
@@ -19,6 +30,8 @@ spec:
         - host: ssb.no
         - host: www.ssb.no
         - host: dapla-api.ssb.no
+        - host: auth.ssb.no
+        - host: labid.lab.dapla-external.ssb.no
         # Allow egress to mongodb
         - host: metadata-prod-shard-00-01.9txq8.mongodb.net
           ports:

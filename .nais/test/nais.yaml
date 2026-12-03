@@ -21,7 +21,6 @@ spec:
   accessPolicy:
     inbound:
       rules:
-        - application: metadata-api-gateway
         - application: dataportalen
         - application: dataportalen-dev
     outbound:

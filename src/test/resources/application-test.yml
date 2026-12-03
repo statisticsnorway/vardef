@@ -28,6 +28,10 @@ test-resources:
   containers:
     mongodb:
       image-name: mongo:8.3.17
+vardef:
+  security:
+    # Test JWTs use placeholder signatures; deployed environments verify against JWKS.
+    verify-signature: false
 # Configuration which applies under unit/integration tests (NOT the deployment environment called "test")
 klass:
   static:

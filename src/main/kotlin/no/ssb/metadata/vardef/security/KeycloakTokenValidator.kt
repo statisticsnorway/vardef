@@ -10,7 +10,6 @@ import io.micronaut.security.token.jwt.validator.ReactiveJsonWebTokenValidator
 import jakarta.inject.Inject
 import no.ssb.metadata.vardef.constants.SSB_EMAIL
 import no.ssb.metadata.vardef.exceptions.InvalidActiveGroupException
-import no.ssb.metadata.vardef.security.Roles
 import org.reactivestreams.Publisher
 import org.slf4j.LoggerFactory
 import reactor.core.publisher.Mono
@@ -32,6 +31,9 @@ class KeycloakTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator
 
     @Inject
     private lateinit var jsonWebTokenParser: JsonWebTokenParser<JWT>
+
+    @Inject
+    private lateinit var tokenSignatureVerifier: TokenSignatureVerifier
 
     @Suppress("UNCHECKED_CAST")
     private fun getDaplaGroups(claimsSet: JWTClaimsSet): List<String> =
@@ -135,6 +137,7 @@ class KeycloakTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator
             .just(jsonWebTokenParser.parse(token))
             .filter { it.isPresent }
             .map { it.get() }
+            .flatMap(tokenSignatureVerifier::verify)
             .onErrorResume {
                 logger.warn("Token parsing failed for request=$request: ${it.message}")
                 Mono.empty()

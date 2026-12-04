@@ -11,6 +11,10 @@ micronaut:
   security:
     token:
       jwt:
+        nimbus:
+          # Custom validators verify signatures and map issuer-specific claims to Vardef roles.
+          reactive-validator: false
+          validator: false
         claims-validators:
           audience:
             - vardef

@@ -12,7 +12,6 @@ import no.ssb.metadata.vardef.constants.ACTIVE_GROUP
 import no.ssb.metadata.vardef.constants.SSB_EMAIL
 import no.ssb.metadata.vardef.exceptions.InvalidActiveGroupException
 import no.ssb.metadata.vardef.integrations.dapla.services.DaplaTeamService
-import no.ssb.metadata.vardef.security.Roles
 import org.reactivestreams.Publisher
 import org.slf4j.LoggerFactory
 import reactor.core.publisher.Mono
@@ -34,6 +33,9 @@ class LabIdTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator<JW
 
     @Inject
     private lateinit var jsonWebTokenParser: JsonWebTokenParser<JWT>
+
+    @Inject
+    private lateinit var tokenSignatureVerifier: TokenSignatureVerifier
 
     private fun getDaplaGroups(claimsSet: JWTClaimsSet): List<String> =
         claimsSet
@@ -156,6 +158,7 @@ class LabIdTokenValidator<R : HttpRequest<*>> : ReactiveJsonWebTokenValidator<JW
             .just(jsonWebTokenParser.parse(token))
             .filter { it.isPresent }
             .map { it.get() }
+            .flatMap(tokenSignatureVerifier::verify)
             .onErrorResume {
                 logger.warn("Token parsing failed for request=$request: ${it.message}")
                 Mono.empty()

@@ -51,7 +51,6 @@ class MetricsService(
         totalMigrated.set(vardokIdMappingRepository.count().toInt())
         totalEdited.set(calculator.countTotalEditedMigrated(variablesBySection))
 
-        logger.debug("Updating metrics.")
         migrated.register(
             calculator
                 .countMigratedVariablesBySection(variablesBySection)
@@ -71,5 +70,7 @@ class MetricsService(
                 }.toList(),
             true,
         )
+
+        logger.info("Updated variable definition metrics [totalMigrated={} totalEdited={}]", totalMigrated, totalEdited)
     }
 }

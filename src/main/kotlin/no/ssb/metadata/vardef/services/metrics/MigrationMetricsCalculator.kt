@@ -33,9 +33,8 @@ class MigrationMetricsCalculator(
     /**
      * Count total edited migrated variables
      */
-    fun countTotalEditedMigrated(
-        variablesBySection: Map<String, List<SavedVariableDefinition>> = migratedVariablesBySection(),
-    ): Int = variablesBySection.values.sumOf { variables -> variables.count { it.createdAt != it.lastUpdatedAt } }
+    fun countTotalEditedMigrated(variablesBySection: Map<String, List<SavedVariableDefinition>> = migratedVariablesBySection()): Int =
+        variablesBySection.values.sumOf { variables -> variables.count { it.createdAt != it.lastUpdatedAt } }
 
     /**
      * Returns migrated variable definitions grouped by their team's section code.

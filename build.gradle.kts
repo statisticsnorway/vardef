@@ -24,6 +24,7 @@ dependencies {
     ksp(libs.micronaut.openapi)
     ksp(libs.micronaut.serde.processor)
     ksp(libs.micronaut.validation.processor)
+    kspTest(libs.micronaut.validation.processor)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.micronaut.mongo.reactive)
     implementation(libs.micronaut.cache.caffeine)

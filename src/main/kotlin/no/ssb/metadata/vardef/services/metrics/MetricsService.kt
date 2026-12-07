@@ -47,13 +47,14 @@ class MetricsService(
         initialDelay = $$"${micronaut.metrics.custom.initial-delay:1h}",
     )
     fun exportMetrics() {
+        val variablesBySection = calculator.migratedVariablesBySection()
         totalMigrated.set(vardokIdMappingRepository.count().toInt())
-        totalEdited.set(calculator.countTotalEditedMigrated())
+        totalEdited.set(calculator.countTotalEditedMigrated(variablesBySection))
 
         logger.debug("Updating metrics.")
         migrated.register(
             calculator
-                .countMigratedVariablesBySection()
+                .countMigratedVariablesBySection(variablesBySection)
                 .also { logger.debug(it.toString()) }
                 .map {
                     MultiGauge.Row.of(Tags.of(SECTION_TAG_KEY, it.key), it.value)
@@ -63,7 +64,7 @@ class MetricsService(
 
         editedMigrated.register(
             calculator
-                .countEditedMigratedBySection()
+                .countEditedMigratedBySection(variablesBySection)
                 .also { logger.debug(it.toString()) }
                 .map {
                     MultiGauge.Row.of(Tags.of(SECTION_TAG_KEY, it.key), it.value)

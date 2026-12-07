@@ -5,11 +5,6 @@ micronaut:
         - https://labid.lab.dapla-test-external.ssb.no
       keycloak:
         - https://auth.test.ssb.no/realms/ssb
-  metrics:
-    custom:
-      # Used for exporting custom business metrics
-      update-frequency: 1m
-      initial-delay: 0s
   http:
     services:
       klass:

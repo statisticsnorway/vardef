@@ -1,5 +1,6 @@
 package no.ssb.metadata.vardef.integrations.dapla.services
 
+import io.micronaut.cache.annotation.Cacheable
 import io.micronaut.context.annotation.Value
 import jakarta.inject.Singleton
 import no.ssb.metadata.vardef.integrations.dapla.models.GraphQlRequest
@@ -7,6 +8,9 @@ import no.ssb.metadata.vardef.integrations.dapla.models.Group
 import no.ssb.metadata.vardef.integrations.dapla.models.Team
 import no.ssb.metadata.vardef.integrations.dapla.utils.loadQuery
 import org.slf4j.LoggerFactory
+
+const val DAPLA_TEAMS_CACHE = "dapla-teams"
+const val DAPLA_GROUPS_CACHE = "dapla-groups"
 
 @Singleton
 open class DaplaApiService(
@@ -17,6 +21,7 @@ open class DaplaApiService(
 
     private fun getAuthToken(): String = "Bearer $apiToken"
 
+    @Cacheable(DAPLA_TEAMS_CACHE)
     override fun getTeam(teamName: String): Team? =
         runCatching {
             val request =
@@ -35,6 +40,7 @@ open class DaplaApiService(
 
     override fun isValidTeam(teamName: String): Boolean = getTeam(teamName) != null
 
+    @Cacheable(DAPLA_GROUPS_CACHE)
     override fun getGroup(groupName: String): Group? =
         runCatching {
             val queryTemplate = loadQuery("Group.graphql")

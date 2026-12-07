@@ -15,40 +15,43 @@ class MigrationMetricsCalculator(
     /**
      * Counts migrated variable definitions grouped by their team's section code.
      */
-    fun countMigratedVariablesBySection(): Map<String, Int> =
-        migratedVariablesBySection()
-            .mapValues { (_, variables) -> variables.size }
+    fun countMigratedVariablesBySection(
+        variablesBySection: Map<String, List<SavedVariableDefinition>> = migratedVariablesBySection(),
+    ): Map<String, Int> = variablesBySection.mapValues { (_, variables) -> variables.size }
 
     /**
      *  Counts the number of edited migrated variables per section.
      *  A variable is considered edited if `createdAt` differs from `lastUpdatedAt`.
      */
-    fun countEditedMigratedBySection(): Map<String, Int> =
-        migratedVariablesBySection()
-            .mapValues { (_, variables) ->
-                variables.count { it.createdAt != it.lastUpdatedAt }
-            }
+    fun countEditedMigratedBySection(
+        variablesBySection: Map<String, List<SavedVariableDefinition>> = migratedVariablesBySection(),
+    ): Map<String, Int> =
+        variablesBySection.mapValues { (_, variables) ->
+            variables.count { it.createdAt != it.lastUpdatedAt }
+        }
 
     /**
      * Count total edited migrated variables
      */
-    fun countTotalEditedMigrated(): Int =
-        migratedVariablesBySection()
-            .values // all lists of variables per section
-            .flatten() // merge into a single list
-            .count { it.createdAt != it.lastUpdatedAt }
+    fun countTotalEditedMigrated(variablesBySection: Map<String, List<SavedVariableDefinition>> = migratedVariablesBySection()): Int =
+        variablesBySection.values.sumOf { variables -> variables.count { it.createdAt != it.lastUpdatedAt } }
 
     /**
      * Returns migrated variable definitions grouped by their team's section code.
      */
-    private fun migratedVariablesBySection(): Map<String, List<SavedVariableDefinition>> =
+    fun migratedVariablesBySection(): Map<String, List<SavedVariableDefinition>> =
         vardokIdMappingRepository
             .findAll()
             .map { (_, vardefId, _) ->
                 validityPeriodsService
                     .getLatestPatchInLastValidityPeriod(vardefId)
-            }.groupBy { variable ->
-                val team = variable.owner.team
-                daplaTeamService.getTeam(team)?.section?.code ?: "Unknown"
+            }.let { variables ->
+                // One lookup per distinct team instead of one per variable
+                val sectionByTeam =
+                    variables
+                        .map { it.owner.team }
+                        .distinct()
+                        .associateWith { team -> daplaTeamService.getTeam(team)?.section?.code ?: "Unknown" }
+                variables.groupBy { sectionByTeam.getValue(it.owner.team) }
             }
 }

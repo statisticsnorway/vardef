@@ -89,6 +89,12 @@ micronaut:
     klass-not-found:
       maximumSize: 3600
       expire-after-write: 5m
+    dapla-teams:
+      maximumSize: 1000
+      expire-after-write: 24h
+    dapla-groups:
+      maximumSize: 5000
+      expire-after-write: 24h
   http:
     request-headers:
       user-agent: ${micronaut.application.name}/${micronaut.application.version} (metadata@ssb.no)
@@ -108,8 +114,8 @@ micronaut:
     enabled: true
     custom:
       # Used for exporting custom business metrics
-      update-frequency: 1h
-      initial-delay: 30s
+      update-frequency: 1d
+      initial-delay: 1h
     tags:
       application: ${micronaut.application.name}
     export:

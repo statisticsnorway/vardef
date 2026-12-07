@@ -24,6 +24,7 @@ dependencies {
     ksp(libs.micronaut.openapi)
     ksp(libs.micronaut.serde.processor)
     ksp(libs.micronaut.validation.processor)
+    kspTest(libs.micronaut.validation.processor)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.micronaut.mongo.reactive)
     implementation(libs.micronaut.cache.caffeine)
@@ -57,14 +58,14 @@ dependencies {
     aotPlugins(platform(libs.micronaut.platform))
 
     constraints {
-        implementation("io.netty:netty-bom:4.2.17.Final")
-        implementation("org.codehaus.plexus:plexus-utils:4.1.0")
-        implementation("org.apache.commons:commons-lang3:3.20.0")
-        implementation("commons-codec:commons-codec:1.22.1")
-        implementation("com.google.code.gson:gson:2.14.0")
-        implementation("org.apache.maven:maven-artifact:3.9.11")
+        implementation("io.netty:netty-bom:4.2.21.Final")
+        implementation("org.codehaus.plexus:plexus-utils:4.2.0")
+        implementation("org.apache.commons:commons-lang3:3.22.0")
+        implementation("commons-codec:commons-codec:1.23.0")
+        implementation("com.google.code.gson:gson:2.15.0")
+        implementation("org.apache.maven:maven-artifact:3.10.2")
         // Fix CVE-2026-54512 and related CVEs (HIGH severity) in jackson-databind 3.x
-        implementation("tools.jackson.core:jackson-databind:3.2.2")
+        implementation("tools.jackson.core:jackson-databind:3.3.0")
     }
 }
 

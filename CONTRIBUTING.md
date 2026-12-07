@@ -70,7 +70,9 @@ The schemas are kept in version control at [./openapi](./openapi). These are upd
 MongoDB is automatically started for tests locally running.
 
 ## Ktlint
-We use Ktlint for linting
+For shared Kotlin conventions, resolve Metadata Home as described in
+[AGENTS.md](AGENTS.md), then read Home's `AGENTS.md` and
+`docs/standards/kotlin.md`. Vardef's configured Ktlint commands remain:
 
 `./gradlew ktlintCheck`
 `./gradlew ktlintFormat`

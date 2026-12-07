@@ -76,7 +76,6 @@ micronaut:
           "userAgent":"%{User-Agent}i",
           "remoteIp":"%a",
           "serverIp":"%A",
-          "referer":"%i",
           "latency":"%Dms",
           "protocol":"%H"}'
   caches:

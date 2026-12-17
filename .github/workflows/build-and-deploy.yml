@@ -70,14 +70,14 @@ jobs:
         with:
           files: .nais/prod/nais.yaml
 
-      - name: Build and push Docker image
-        if: steps.changed-files.outputs.changed != 'only-inputs' || github.event.inputs.cluster == 'test' || github.event.inputs.cluster == 'prod' || inputs.cluster == 'test' || inputs.cluster == 'prod'
-        uses: nais/docker-build-push@0e73849f69ff260ee27597553c0a7848ca4e9795 # v0
+      - name: Build and Push for test
+        if: >-
+          inputs.cluster != 'prod' && (steps.changed-files.outputs.changed != 'only-inputs' || github.event.inputs.cluster == 'test' || inputs.cluster == 'test')
+        uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef  #v1.0.1
         id: docker-build-push
         with:
           team: dapla-metadata
-          dockerfile: Dockerfile
-          docker_context: .
+
 
   deploy-test:
     name: Deploy to test
@@ -92,13 +92,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: nais/deploy/actions/deploy@027a91857992525139798892f2804b0ca21f4af6 # v2
+      - name: Set up NAIS CLI
+        uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
+        with:
+          team: dapla-metadata
+
+      - name: Deploy to test
+        shell: bash
         env:
-          CLUSTER: test
-          RESOURCE: .nais/test/nais.yaml
-          DEPLOY_SERVER: deploy.ssb.cloud.nais.io:443
-          WORKLOAD_IMAGE: ${{ needs.docker-build.outputs.image }}
-          TELEMETRY: ${{ needs.docker-build.outputs.telemetry }}
+          IMAGE: ${{ needs.docker-build.outputs.image }}
+        run: |
+          args=(.nais/test/nais.yaml --environment test --team dapla-metadata --wait)
+          if [[ -n "$IMAGE" ]]; then
+            args+=(--set "spec.image=$IMAGE")
+          fi
+          nais apply "${args[@]}"
 
   deploy-prod:
     name: Deploy to prod

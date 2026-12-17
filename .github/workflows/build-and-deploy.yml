@@ -102,11 +102,12 @@ jobs:
         env:
           IMAGE: ${{ needs.docker-build.outputs.image }}
         run: |
-          args=(.nais/test/nais.yaml --environment test --dry-run)
+          args=(.nais/test/nais.yaml --environment test)
           if [[ -n "$IMAGE" ]]; then
             args+=(--image "$IMAGE")
           fi
-          nais apply "${args[@]}"
+          nais apply "${args[@]}" \
+            --dry-run
 
   deploy-prod:
     name: Deploy to prod

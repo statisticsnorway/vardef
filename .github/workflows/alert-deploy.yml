@@ -43,9 +43,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Deploy to prod
-        uses: nais/deploy/actions/deploy@027a91857992525139798892f2804b0ca21f4af6 # v2
-        env:
-          CLUSTER: prod
-          RESOURCE: .nais/prod/alerts.yaml
-          DEPLOY_SERVER: deploy.ssb.cloud.nais.io:443
+
+      - name: Set up NAIS CLI
+        uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
+        with:
+          team: dapla-metadata
+
+      - name: Deploy alerts to prod
+        run: nais apply .nais/prod/alerts.yaml --environment prod

@@ -77,6 +77,13 @@ jobs:
         id: docker-build-push
         with:
           team: dapla-metadata
+        
+      - name: Build and push for prod
+        if: inputs.cluster == 'prod'
+        uses: nais/docker-build-push@751a312f0803eb96a05a41fadf51be19b7be362c # v0
+        id: docker-build-push
+        with:
+          team: dapla-metadata
 
 
   deploy-test:
@@ -121,10 +128,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: nais/deploy/actions/deploy@027a91857992525139798892f2804b0ca21f4af6 # v2
+      - name: Set up NAIS CLI
+        uses: nais/setup@cc4e4226c3c8e819ded324ecd8608fd905347428 # v1.0.4
+        with:
+          team: dapla-metadata
+      
+      - name: Deploy to prod
+        shell: bash
         env:
-          CLUSTER: prod
-          RESOURCE: .nais/prod/nais.yaml
-          DEPLOY_SERVER: deploy.ssb.cloud.nais.io:443
-          WORKLOAD_IMAGE: ${{ needs.docker-build.outputs.image }}
-          TELEMETRY: ${{ needs.docker-build.outputs.telemetry }}
+          IMAGE: ${{ needs.docker-build.outputs.image }}
+        run: |
+          args=(".nais/prod/nais.yaml" --environment prod --team dapla-metadata --dry-run)
+          if [[ -n "$IMAGE" ]]; then
+            args+=(--set "spec.image=$IMAGE")
+          fi
+          nais apply "${args[@]}"

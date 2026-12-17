@@ -106,7 +106,7 @@ jobs:
           if [[ -n "$IMAGE" ]]; then
             args+=(--image "$IMAGE")
           fi
-          nais deploy "${args[@]}"
+          nais apply "${args[@]}"
 
   deploy-prod:
     name: Deploy to prod

@@ -10,7 +10,7 @@ plugins {
     id("jacoco")
 }
 
-version = "0.4.15"
+version = "0.4.16"
 group = "no.ssb.metadata.vardef"
 
 val kotlinVersion: String = libs.versions.kotlin.toString()

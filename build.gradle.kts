@@ -58,12 +58,12 @@ dependencies {
     aotPlugins(platform(libs.micronaut.platform))
 
     constraints {
-        implementation("io.netty:netty-bom:4.2.21.Final")
-        implementation("org.codehaus.plexus:plexus-utils:4.2.0")
+        implementation("io.netty:netty-bom:4.2.22.Final")
+        implementation("org.codehaus.plexus:plexus-utils:4.3.0")
         implementation("org.apache.commons:commons-lang3:3.22.0")
         implementation("commons-codec:commons-codec:1.23.0")
         implementation("com.google.code.gson:gson:2.15.0")
-        implementation("org.apache.maven:maven-artifact:3.10.2")
+        implementation("org.apache.maven:maven-artifact:3.10.3")
         // Fix CVE-2026-54512 and related CVEs (HIGH severity) in jackson-databind 3.x
         implementation("tools.jackson.core:jackson-databind:3.3.0")
     }

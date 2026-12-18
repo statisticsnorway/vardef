@@ -132,7 +132,7 @@ jobs:
         env:
           IMAGE: ${{ needs.docker-build.outputs.image }}
         run: |
-          args=(".nais/prod/nais.yaml" --environment prod --team dapla-metadata --dry-run)
+          args=(".nais/prod/nais.yaml" --environment prod --team dapla-metadata --wait)
           if [[ -n "$IMAGE" ]]; then
             args+=(--set "spec.image=$IMAGE")
           fi

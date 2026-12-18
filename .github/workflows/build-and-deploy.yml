@@ -70,21 +70,15 @@ jobs:
         with:
           files: .nais/prod/nais.yaml
 
-      - name: Build and Push for test
+      - name: Build and Push
         if: >-
-          inputs.cluster != 'prod' && (steps.changed-files.outputs.changed != 'only-inputs' || github.event.inputs.cluster == 'test' || inputs.cluster == 'test')
+          steps.changed-files.outputs.changed != 'only-inputs' ||
+          inputs.cluster == 'test' ||
+          inputs.cluster == 'prod'
         uses: nais/docker-build-push@3e42fae6ac1ea2bd479af6e343f711cc0a47f6ef  #v1.0.1
         id: docker-build-push
         with:
           team: dapla-metadata
-        
-      - name: Build and push for prod
-        if: inputs.cluster == 'prod'
-        uses: nais/docker-build-push@751a312f0803eb96a05a41fadf51be19b7be362c # v0
-        id: docker-build-push
-        with:
-          team: dapla-metadata
-
 
   deploy-test:
     name: Deploy to test

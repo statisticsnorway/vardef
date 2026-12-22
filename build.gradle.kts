@@ -65,7 +65,7 @@ dependencies {
         implementation("com.google.code.gson:gson:2.15.0")
         implementation("org.apache.maven:maven-artifact:3.10.3")
         // Fix CVE-2026-54512 and related CVEs (HIGH severity) in jackson-databind 3.x
-        implementation("tools.jackson.core:jackson-databind:3.3.0")
+        implementation("tools.jackson.core:jackson-databind:3.3.1")
     }
 }
 
